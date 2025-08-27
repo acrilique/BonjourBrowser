@@ -160,7 +160,13 @@ public class Resolver implements Runnable{
                 byte[] bytes = new byte[responseBuffer.limit()];
                 responseBuffer.get(bytes, 0, responseBuffer.limit());
                 DatagramPacket responsePacket=new DatagramPacket(bytes,bytes.length);
-                Response resp=Response.createFrom(responsePacket);
+                Response resp=null;
+                try {
+                    resp = Response.createFrom(responsePacket);
+                } catch (IllegalArgumentException e) {
+                    Log.w(LPRFX, "Could not parse DNS packet, skipping.");
+                    continue;
+                }
                 Log.i(LPRFX,"response: "+resp);
                 boolean hasA=false;
                 for (Record record : resp.getRecords()){
